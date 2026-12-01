@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Campus Lost &amp; Found</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Public+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bg-overlay" id="bgOverlay" aria-hidden="true"></div>
+<div class="wm" id="wm" aria-hidden="true"></div>
+
+<!-- Sign in / create account -->
+<main class="auth" id="vAuth" hidden>
+  <div class="box">
+  <section class="panel">
+    <h1>Get it back where it belongs.</h1>
+    <p>Sign in to report what you lost, post what you found, and message the person who has your item.</p>
+    <div class="sample" aria-hidden="true">
+      <div>Black power bank<small>Lost · Science building</small></div>
+      <div class="f">Black power bank with cable<small>Found · Science building</small></div>
+    </div>
+  </section>
+  <section class="formside">
+    <div class="card">
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tabIn" aria-selected="true">Sign in</button>
+        <button role="tab" id="tabUp" aria-selected="false">Create account</button>
+      </div>
+      <h2 id="aTitle">Welcome back</h2>
+      <p class="hint" id="aHint">Sign in with your email and password.</p>
+      <form id="aForm" novalidate>
+        <div id="nameRow" hidden><label for="aName">Full name</label><input id="aName" autocomplete="name" maxlength="40"></div>
+        <div id="phoneRow" hidden><label for="aPhone">Phone number for SMS alerts</label><input id="aPhone" type="tel" autocomplete="tel" placeholder="0551234567"></div>
+        <label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email">
+        <div id="codeRow" hidden><label for="aCode">6-digit code from SMS</label><input id="aCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
+        <div id="acRow" hidden><label for="aAdminCode">Admin code</label><input id="aAdminCode" type="password" autocomplete="off" placeholder="The secret code from the .env file"></div>
+        <div id="passRow"><label for="aPass" id="passLbl">Password</label><input id="aPass" type="password" autocomplete="current-password"></div>
+        <p class="sub-row" id="fgtRow"><button type="button" class="link" id="forgot">Forgot password?</button></p>
+        <p class="sub-row" id="admRow"><button type="button" class="link" id="adminLink">Admin login</button></p>
+        <p class="sub-row" id="admUpRow" hidden><button type="button" class="link" id="adminUpLink">Create admin account</button></p>
+        <p class="sub-row" id="backRow" hidden><button type="button" class="link" id="backSign">Back to sign in</button></p>
+        <p class="err" id="aErr" role="alert"></p>
+        <button class="btn wide" id="aBtn" type="submit">Sign in</button>
+      </form>
+    </div>
+  </section>
+  </div>
+</main>
+
+<!-- Signed out -->
+<main class="out" id="vOut" hidden>
+  <div class="card">
+    <h2>You’ve signed out</h2>
+    <p class="hint">Your posts are saved. Sign in again to manage them.</p>
+    <button class="btn" id="backIn">Sign in again</button>
+  </div>
+</main>
+
+<!-- Board -->
+<div id="vApp" hidden>
+  <div class="util"><div class="in">
+    <span class="util-links">
+      <button type="button" class="ulink" data-new="lost">Report a lost item</button>
+      <button type="button" class="ulink" data-new="found">Report a found item</button>
+    </span>
+    <span class="who"><span id="hi"></span><button type="button" class="ulink" id="logout">Sign out</button></span>
+  </div></div>
+  <header class="top"><div class="in">
+    <div class="brand"><img id="hdrLogo" alt="Campus logo" hidden><i id="hdrTag"></i><span>Campus Lost &amp; Found<small>Find it. Return it.</small></span></div>
+    <nav class="chips" id="chips" aria-label="Filter items">
+      <button class="chip" aria-pressed="true" data-f="all">All items</button>
+      <button class="chip" aria-pressed="false" data-f="lost">Lost</button>
+      <button class="chip" aria-pressed="false" data-f="found">Found</button>
+      <button class="chip" aria-pressed="false" data-f="mine">My posts</button>
+    </nav>
+  </div></header>
+  <section class="banner"><div class="in">
+    <div class="bt">
+      <h1>Lost something?<br><em>Found something?</em></h1>
+      <p>Post it here. When someone posts a match, we text the owner.</p>
+      <div class="btns"><button class="btn gold" data-new="lost">I lost something</button><button class="btn ghostw" data-new="found">I found something</button></div>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div></section>
+
+  <div class="wrap">
+    <form id="form" novalidate hidden>
+      <h2 id="formTitle">Post an item</h2>
+      <div class="seg" role="radiogroup" aria-label="Item status">
+        <label><input type="radio" name="type" value="lost" checked><span class="l">Lost</span></label>
+        <label><input type="radio" name="type" value="found"><span class="f">Found</span></label>
+      </div>
+      <label for="title">What is it?</label>
+      <input id="title" maxlength="60" placeholder="Black Anker power bank">
+      <div class="row">
+        <div><label for="cat">Category</label><select id="cat"></select></div>
+        <div><label for="loc">Where</label><select id="loc"></select></div>
+      </div>
+      <div class="row">
+        <div><label for="date">Date</label><input id="date" type="date"></div>
+        <div><label for="contact">How to reach you</label><input id="contact" maxlength="60" placeholder="Email or phone"></div>
+      </div>
+      <label for="desc">Details</label>
+      <textarea id="desc" rows="3" maxlength="240" placeholder="Colour, brand, markings, where exactly you left or found it"></textarea>
+      <p class="err" id="err" role="alert"></p>
+      <div class="btns"><button class="btn" type="submit">Post item</button><button class="btn ghost" type="button" id="cancel">Cancel</button></div>
+    </form>
+
+    <p class="by" id="notice" role="status" style="margin:0 0 12px"></p>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Search by item, place or detail" aria-label="Search items">
+      <select id="fcat" aria-label="Filter by category"></select>
+      <select id="show" aria-label="Show">
+        <option value="open">Still open</option><option value="done">Returned</option><option value="all">All items</option>
+      </select>
+    </div>
+    <div class="grid" id="grid" aria-live="polite"></div>
+  </div>
+</div>
+
+<!-- Administrator dashboard -->
+<div id="vAdmin" hidden>
+  <div class="util"><div class="in">
+    <span class="util-links"><span>Administrator area</span></span>
+    <span class="who"><span id="admHi"></span><button type="button" class="ulink" id="admOut">Sign out</button></span>
+  </div></div>
+  <header class="top"><div class="in">
+    <div class="brand"><i></i><span>Admin dashboard<small>Campus Lost &amp; Found</small></span></div>
+    <nav class="chips" id="admTabs" aria-label="Admin sections">
+      <button class="chip" aria-pressed="true" data-t="overview">Overview</button>
+      <button class="chip" aria-pressed="false" data-t="claims">Claims</button>
+      <button class="chip" aria-pressed="false" data-t="items">Items</button>
+      <button class="chip" aria-pressed="false" data-t="users">Users</button>
+      <button class="chip" aria-pressed="false" data-t="sms">SMS log</button>
+      <button class="chip" aria-pressed="false" data-t="settings">Settings</button>
+    </nav>
+  </div></header>
+  <div class="wrap">
+    <p class="by" id="admNotice" role="status" style="margin:0 0 12px"></p>
+    <div class="stats adm-stats" id="admStats"></div>
+    <div id="admBody"></div>
+  </div>
+</div>
+
+<dialog id="claimBox" aria-labelledby="claimTitle">
+  <h3 id="claimTitle">Send a claim</h3>
+  <p class="note" id="claimHint"></p>
+  <label for="claimMsg">Your message</label>
+  <textarea id="claimMsg" rows="4" maxlength="300"></textarea>
+  <p class="err" id="claimErr" role="alert"></p>
+  <div class="btns"><button class="btn" id="claimSend" type="button">Send claim</button><button class="btn ghost" id="claimCancel" type="button">Cancel</button></div>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>

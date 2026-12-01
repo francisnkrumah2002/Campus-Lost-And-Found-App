@@ -1,0 +1,68 @@
+-- Campus Lost & Found: MySQL tables (MySQL 8 or newer).
+-- The app runs this file automatically the first time it connects. You can also run it yourself in MySQL Workbench or phpMyAdmin.
+
+CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(40) NOT NULL,
+  email VARCHAR(80) NOT NULL UNIQUE,
+  phone VARCHAR(20) NOT NULL,
+  hash VARCHAR(255) NOT NULL,
+  role ENUM('user','admin') NOT NULL DEFAULT 'user',
+  created TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS sessions (
+  token CHAR(64) PRIMARY KEY,
+  user_id INT NOT NULL,
+  expires BIGINT NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS items (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  type ENUM('lost','found') NOT NULL,
+  title VARCHAR(60) NOT NULL,
+  cat VARCHAR(40) NOT NULL,
+  loc VARCHAR(40) NOT NULL,
+  date DATE NOT NULL,
+  contact VARCHAR(60) NOT NULL,
+  description VARCHAR(240) NOT NULL DEFAULT '',
+  done TINYINT(1) NOT NULL DEFAULT 0,
+  created TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  INDEX idx_items_type_cat (type, cat, done)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS claims (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  item_id INT NOT NULL,
+  user_id INT NOT NULL,
+  message VARCHAR(300) NOT NULL,
+  status ENUM('pending','approved','rejected') NOT NULL DEFAULT 'pending',
+  created TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  decided TIMESTAMP NULL,
+  UNIQUE KEY uq_claim (item_id, user_id),
+  FOREIGN KEY (item_id) REFERENCES items(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS settings (
+  name VARCHAR(40) PRIMARY KEY,
+  val VARCHAR(255) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS reset_codes (
+  email VARCHAR(80) PRIMARY KEY,
+  code_hash CHAR(64) NOT NULL,
+  expires BIGINT NOT NULL,
+  tries INT NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS sms_log (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  to_phone VARCHAR(20),
+  message TEXT,
+  status VARCHAR(255),
+  created TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
